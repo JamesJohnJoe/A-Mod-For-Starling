@@ -1,68 +1,38 @@
 # KOTM + KC45 Native Kaiju Collection
 
-**Version:** 0.9.1  
-**Target profile:** Starling 0.9.2 / Sunrise native-mod API 0.2  
+**Mod version:** 0.9.1  
+**Target game:** Starling 0.9.2  
 **Mod ID:** `kaiju_lite`  
-**Package:** native-source `.smod`
+**Package:** Sunrise native-source `.smod`
 
-An independent, fan-made kaiju collection for Starling. This project combines the KOTM creature collection with an original KC45-inspired expansion. It is not an official release and is not a direct port of any third-party Forge mod or model pack.
-
-## Download
-
-- [KOTM + KC45 native mod (.smod)](KOTM_KC45_Starling_0.9.2_Native_v0.9.1.smod)
-
-The `.smod` is a ZIP-based native source package; it contains the project metadata, Rust source, data definitions and art assets.
+This is the KOTM + KC45 project, not the Rim Starling port. It keeps the original KOTM kaiju registrations, native renderer source, item definitions and textures.
 
 ## Included content
 
-- 27 kaiju entity definitions and spawn-egg items.
-- 27 native voxel-renderer registrations and associated kaiju textures.
+- 27 kaiju entity definitions, spawn eggs and native voxel-renderer registrations.
 - Separate **KOTM + KC45 Kaiju Collection** and **KOTM Controller Tools** Creative tabs.
-- Nine controller sticks/staffs, including team assignment, battle start/stop, health scan, healing, freeze/resume and cleanup tools.
-- KC45-inspired equipment, crafting materials, recipes, loot tables, quest journal and field-guide functions.
-- Custom item icons and textures for the collection.
+- Controller sticks/staffs, KC45 equipment, crafting materials, recipes, loot tables, Field Guide and Quest Journal.
+- Custom item icons, egg art and creature textures.
 
-The 27-creature set includes the original collection entries plus the new designs Abysswarden, Monolith Brute, Riftfang, Bristlemaw, Sporeback, Prismwing, Abyssal Hydra, Riftstalker, Broodweaver, Ossuary Stalker and Reactor Tyrant.
+## Starling 0.9.2 compatibility
+
+The package targets game build `26.3`, Sunrise native-mod API `0.2`, and the Sunrise revision used by the Starling 0.9.2 build. The source package is compiled for the selected device ABI by Starling's native-mod toolchain.
+
+The repository workflow submits the `.smod` to the Starling `mod-builds` Compile v2 service for Android `arm64-v8a`, waits for the compiler result, verifies the returned library's SHA-256 and size, and publishes the compiled `.so` with the source `.smod`.
 
 ## Installation
 
-1. Back up your worlds and disable older copies of the `kaiju_lite` mod to avoid duplicate IDs.
-2. Import the `.smod` using Starling's native mod importer, or place it in `sunrise-native-mods/`.
-3. Open **Options → Mods** and compile the native source mod for your installed Starling/Sunrise build.
-4. Start a new Creative test world and check the two KOTM Creative tabs, spawn eggs and controller tools.
-5. Test one creature at a time before starting larger battles.
+1. Back up your worlds and disable older `kaiju_lite` copies to prevent duplicate IDs.
+2. Import `KOTM_KC45_Starling_0.9.2_Native_v0.9.1.smod` using Starling's native mod importer, or place it in `sunrise-native-mods/`.
+3. Open **Options → Mods**, select **KOTM + KC45 Native Kaiju Collection**, and run **Compile**.
+4. Test in a new Creative world, one kaiju at a time, before running larger battles.
 
-Do not rename the extension. Native mods execute code with the game's permissions; only install source you trust.
-
-## Build target
-
-The package manifest currently pins:
-
-- Sunrise API: `0.2`
-- Game target: `26.3`
-- Sunrise SDK revision: `ff93d2095eceb02401ea97a7f2c1ae5c14a6026b`
-
-The pin is included in `sunrise-mod.toml`. A matching profile must be available in the Starling launcher. If Starling reports a version mismatch, use the full compile message to determine the correct target rather than changing or renaming the package blindly.
+The `.smod` is source, not a precompiled library. The build workflow's `.so` is the compiled native library; users should import the `.smod` through Starling rather than renaming the library or placing it in a content-mod folder.
 
 ## Verification status
 
-Checked for this v0.9.1 package:
+Package structure and content-file checks have passed. Rust compilation is reported by the [GitHub Actions workflow](.github/workflows/compile-kotm.yml) and its release assets. A successful compile still needs an in-game Android test for renderer appearance, spawn eggs, Creative tabs and controller behavior.
 
-- 279 JSON files parse successfully.
-- 86 PNG assets pass image verification.
-- Both Creative-tab definitions, localized names, icons and listed item references are consistent.
-- The source ZIP and `.smod` archives pass ZIP integrity checks.
+## License
 
-**Not verified:** Rust/Cargo compilation, the official Sunrise validator, or an in-game Starling runtime test. This repository therefore describes v0.9.1 as a native-source candidate, not a runtime-certified build. `Cargo.lock` is not included; the launcher/toolchain must generate it for the pinned SDK.
-
-## Source layout
-
-- `src/lib.rs` — native renderer registrations and model geometry.
-- `assets/` — item art, textures, models and localization.
-- `data/` — entity, item, recipe, loot, function and Creative-tab data.
-- `Cargo.toml` and `sunrise-mod.toml` — native build metadata.
-- `CONTENTS.md`, `INSTALL.txt` and `BUILD_STATUS.md` — project documentation and checks.
-
-## License and attribution
-
-This is an independent fan-made project. Project files are provided under the MIT License in [LICENSE](LICENSE). Any Minecraft names or references are used descriptively; this is not affiliated with Mojang or Microsoft, and it does not include assets copied from third-party mod authors.
+Independent fan-made project under the repository's MIT License. Not affiliated with Mojang or Microsoft.
