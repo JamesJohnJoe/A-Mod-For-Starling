@@ -137,7 +137,7 @@ def patch_cargo(data: bytes) -> bytes:
                 rows.append(f'sunrise-mod-api = {{ path = "{sdk_path}" }}')
             else:
                 rows.append(line)
-        text = "\\n".join(rows) + "\\n"
+        text = "\n".join(rows) + "\n"
     final = tomllib.loads(text)
     api = (final.get("dependencies") or {}).get("sunrise-mod-api")
     if not isinstance(api, dict) or api.get("path") != ".sunrise/sdk/api/crates/sunrise-mod-api":
