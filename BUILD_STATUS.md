@@ -1,24 +1,33 @@
-# v0.9.1 build status — Creative inventory tabs
+# KOTM + KC45 build status
 
-## Changes
-- Added/fixed the KOTM + KC45 Kaiju Collection and KOTM Controller Tools Creative tabs.
-- Set the tab titles to Sunrise localization keys: `itemGroup.kaiju_lite.kaiju_collection` and `itemGroup.kaiju_lite.controller_tools`.
-- Added English translations for both tab titles.
-- Set the Kaiju Collection tab icon to the textured KC45 Quest Journal item.
-- Set the Controller Tools tab icon to the textured Red Team Stick item.
-- Preserved the existing tab item lists.
-- Updated package metadata and version to 0.9.1.
+## Original Sunrise build
 
-## Structural verification
-- 279 JSON files parse successfully.
-- 86 PNG assets pass image verification.
-- Both tab definitions resolve their localization keys and icons.
-- All 67 tab item entries plus both icons resolve to item definitions.
-- Source ZIP and `.smod` archives pass integrity checks.
+- Preserved unchanged: `KOTM_KC45_Starling_0.9.2_Native_v0.9.1.smod`.
+- It remains a Sunrise native package; no claim is made that its `EntityRenderer` hooks work in Horizon.
 
-## Not yet verified
-- Rust/Cargo compilation against the pinned Sunrise SDK.
-- Official Sunrise validation.
-- In-game behavior on Starling 0.9.2 or the user's device.
+## Horizon Android port (`compat/starling-orbital-dev8`)
 
-The intended Creative inventory layout is two separate tabs: `KOTM + KC45 Kaiju Collection` and `KOTM Controller Tools`. If either tab is missing, capture the complete native compile log and use it to diagnose the loader/API issue.
+### Converted content checks
+
+- 27 kaiju entries and 27 spawn egg items.
+- 59 custom item definitions.
+- 43 crafting recipes.
+- 2 Creative tabs.
+- 202 retained art/resource files.
+- 1 snowball-based custom projectile (Resonance Bomb).
+- All converted JSON files parse; all Creative-tab item references and recipe output item references resolve.
+
+### Runtime behavior
+
+- Spawn eggs deploy named, scaled vanilla zombie/wolf base mobs and apply the original stat values.
+- Red/Blue Team Sticks, Battle Start/Stop, Health Scanner, Healing, Freeze/Resume, Despawn and Field Guide controls are implemented in the Horizon code mod.
+- `/kaiju help`, `/kaiju list`, `/kaiju spawn <id>`, `/kaiju start` and `/kaiju stop` are available.
+
+### Tests pending
+
+- Rust/wasm32 compile and Horizon package check are run by `.github/workflows/build-horizon-port.yml` on the compatibility branch.
+- In-game Android install, touch test, item test and battle test are not yet performed.
+
+### Limitations
+
+The current Horizon Android `.hmod` API does not expose arbitrary living kaiju registrations or custom living-entity renderers. The 27 original 3D renderer implementations cannot be preserved in this target. The substitutes are explicitly vanilla mob bases; battle is a command-driven proximity simulation. Horizon world commands are for local single-player/LAN-hosted worlds.
