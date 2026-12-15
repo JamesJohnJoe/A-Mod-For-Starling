@@ -3,6 +3,7 @@
 ## Compatibility target
 
 - Starling game build: `2354d6bb3a5d31d070ffe64a67fe27e5e7c5b2dc` (the `0.9.2` entry in `BRONX-BR01/mod-builds/versions.json`).
+- Game version: `26.3`.
 - Android ABI: `arm64-v8a`.
 - Native API: Sunrise `0.2`.
 - Sunrise source pin: `25de76dba1037d2b2e1f910e3346bf023a7e681e`.
@@ -16,14 +17,24 @@
 - Existing textures, models, item art, recipes, loot and controller source.
 - No Rim port source is used.
 
-## Build route
+## Native compile result
 
-The workflow calls the Starling `mod-builds` Compile v2 endpoint for the exact 0.9.2 game commit and `arm64-v8a`. It prepares the manifest, submits the native `.smod`, polls the compile status, downloads the returned library, checks its reported SHA-256 and byte size, and publishes the `.so` and prepared `.smod` as release assets.
+- **Status: passed** — Starling Compile v2, 2026-12-15.
+- GitHub Actions run: [49506160846](https://github.com/JamesJohnJoe/A-Mod-For-Starling/actions/runs/49506160846).
+- Starling compiler workflow: [49506185293](https://github.com/BRONX-BR01/mod-builds/actions/runs/49506185293).
+- Output: Android ARM64 shared library, 336,528 bytes.
+- SHA-256: `552b70bc8416d86bd50dfff637e307d36f6a123641a16da9c2473e0234db7af5`.
+- The project workflow verified the library checksum and size, then published the prepared `.smod`, library, status JSON and build information.
 
-## Status
+## Installation layout
 
-- Source archive ZIP integrity and data structure checks were previously recorded as passing.
-- The compiler result must be confirmed from the GitHub Actions run and its release assets.
-- In-game Android testing is still required; compilation alone does not verify renderer visuals, spawn behavior, Creative tabs or controller interactions.
+Starling Android's native loader uses:
+- `native-libs/native-mods.json`
+- `native-libs/libkaiju_lite.so`
+- `native-libs/sunrise-native-mods/kaiju_lite/` for the full package and source.
 
-Do not treat the Horizon `.hmod` fallback or vanilla-mob placeholders as this build. This branch targets the original Sunrise native `.smod` implementation.
+When combining with other native mods, merge this mod's record into the existing `libraries` array in `native-mods.json`; do not replace the other records.
+
+## Still to test
+
+Native compilation and checksum verification are complete. In-game Android testing is still required for renderer appearance, spawn behavior, Creative tabs and controller interactions. A successful compile alone does not certify runtime behavior on every device.
