@@ -133,14 +133,11 @@ def patch_native_api_cargo(data: bytes) -> bytes:
     return text.encode("utf-8")
 
 def patch_native_api_source(data: bytes) -> bytes:
-    """Match Rust's crate identifier to the canonical sunrise-mod-api dependency key."""
+    """Keep the library's actual Rust name and the entry attribute required by Starling's scanner."""
     text = data.decode("utf-8")
-    text = text.replace("use mod_api::*;", "use sunrise_mod_api::*;")
-    text = text.replace("#[mod_api::sunrise_mod]", "#[sunrise_mod_api::sunrise_mod]")
-    if "use mod_api::*;" in text or "#[mod_api::sunrise_mod]" in text:
-        raise SystemExit("src/lib.rs: the mod_api alias was not fully rewritten")
-    return text.encode("utf-8")
-
+    if "use mod_api::*;" not in text or "#[mod_api::sunrise_mod]" not in text:
+        raise SystemExit("src/lib.rs: expected mod_api import and #[mod_api::sunrise_mod] entry point")
+    return data
 def read_member(path: Path, name: str) -> bytes:
     with zipfile.ZipFile(path, "r") as archive:
         return archive.read(name)
