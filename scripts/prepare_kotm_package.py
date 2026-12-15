@@ -140,17 +140,20 @@ def rewrite_zip(path: Path, updates: dict[str, bytes]) -> None:
     temp.replace(path)
 
 def main() -> None:
-    if not MOD.is_file() or not SOURCE.is_file():
-        raise SystemExit("Expected KOTM .smod and source ZIP are missing")
+    if not MOD.is_file():
+        raise SystemExit("The KOTM .smod package is missing")
 
     rewrite_zip(MOD, {"sunrise-mod.toml": patch_manifest(read_member(MOD, "sunrise-mod.toml"))})
-    source_updates = {
-        "sunrise-mod.toml": patch_manifest(read_member(SOURCE, "sunrise-mod.toml")),
-        "README.md": README.encode("utf-8"),
-        "INSTALL.txt": INSTALL.encode("utf-8"),
-        "BUILD_STATUS.md": BUILD_STATUS.encode("utf-8"),
-    }
-    rewrite_zip(SOURCE, source_updates)
+    if SOURCE.is_file():
+        source_updates = {
+            "sunrise-mod.toml": patch_manifest(read_member(SOURCE, "sunrise-mod.toml")),
+            "README.md": README.encode("utf-8"),
+            "INSTALL.txt": INSTALL.encode("utf-8"),
+            "BUILD_STATUS.md": BUILD_STATUS.encode("utf-8"),
+        }
+        rewrite_zip(SOURCE, source_updates)
+    else:
+        print("Optional source ZIP is not tracked in this repository; preparing the .smod package only.")
 
     (ROOT / "README.md").write_text(README, encoding="utf-8")
     (ROOT / "INSTALL.txt").write_text(INSTALL, encoding="utf-8")
@@ -160,7 +163,7 @@ def main() -> None:
         manifest.write_bytes(patch_manifest(manifest.read_bytes()))
 
     forbidden = ("rim-starling-port", "rim starling port", "rim port reference", "rim port")
-    for archive in (MOD, SOURCE):
+    for archive in (MOD, *((SOURCE,) if SOURCE.is_file() else ())):
         with zipfile.ZipFile(archive, "r") as z:
             if z.testzip():
                 raise SystemExit(f"{archive.name}: failed ZIP verification")
@@ -171,7 +174,7 @@ def main() -> None:
                 if any(term in content for term in forbidden):
                     raise SystemExit(f"{archive.name}:{name}: stale unrelated-port reference remains")
 
-    for path in (MOD, SOURCE):
+    for path in (MOD, *((SOURCE,) if SOURCE.is_file() else ())):
         print(f"Prepared {path.name}: {path.stat().st_size} bytes")
     print(f"Native target: game={GAME_BUILD}, Sunrise={SUNRISE_PIN}, ABI=arm64-v8a")
 

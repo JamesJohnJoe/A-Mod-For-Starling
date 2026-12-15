@@ -99,7 +99,6 @@ jobs:
           test "$actual_sha" = "$expected_sha"
           test "$actual_size" = "$expected_size"
           cp "$MOD_FILE" compiled/
-          cp "$SOURCE_FILE" compiled/
           printf 'Starling build: %s\nABI: %s\nMod ID: kaiju_lite\nSHA-256: %s\nBytes: %s\n' \
             "$BUILD" "$ABI" "$actual_sha" "$actual_size" > compiled/BUILD_INFO.txt
 
@@ -109,7 +108,7 @@ jobs:
         run: |
           set -euo pipefail
           title="KOTM + KC45 Native v0.9.1 — Starling 0.9.2 ARM64"
-          notes="Compiled through the Starling mod-builds Compile v2 service. Target game build: $BUILD. ABI: $ABI. The .so is the native library; the .smod and source ZIP are the editable source package. A successful compile does not replace in-game testing."
+          notes="Compiled through the Starling mod-builds Compile v2 service. Target game build: $BUILD. ABI: $ABI. The .so is the compiled native library and the .smod is the editable native-source package. A successful compile does not replace in-game testing."
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" compiled/* --clobber
           else
