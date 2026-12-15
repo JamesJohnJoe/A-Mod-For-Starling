@@ -124,7 +124,25 @@ def patch_manifest(data: bytes) -> bytes:
 def patch_native_api_cargo(data: bytes) -> bytes:
     """Use the canonical crate name so Starling's SDK build helper resolves the workspace API."""
     text = data.decode("utf-8")
-    pattern = r'(?m)^mod_api\s*=\s*\{\s*package\s*=\s*"sunrise-mod-api"\s*,\s*path\s*=\s*"([^"]+)"\s*\}\s*    with zipfile.ZipFile(path, "r") as archive:
+    old = 'mod_api = { package = "sunrise-mod-api", path = ".sunrise/sdk/api/crates/sunrise-mod-api" }'
+    new = 'sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api" }'
+    if old in text:
+        text = text.replace(old, new, 1)
+    elif new not in text:
+        raise SystemExit("Cargo.toml: expected the sunrise-mod-api dependency was not found")
+    return text.encode("utf-8")
+
+def patch_native_api_source(data: bytes) -> bytes:
+    """Match Rust's crate identifier to the canonical sunrise-mod-api dependency key."""
+    text = data.decode("utf-8")
+    text = text.replace("use mod_api::*;", "use sunrise_mod_api::*;")
+    text = text.replace("#[mod_api::sunrise_mod]", "#[sunrise_mod_api::sunrise_mod]")
+    if "use mod_api::*;" in text or "#[mod_api::sunrise_mod]" in text:
+        raise SystemExit("src/lib.rs: the mod_api alias was not fully rewritten")
+    return text.encode("utf-8")
+
+def read_member(path: Path, name: str) -> bytes:
+    with zipfile.ZipFile(path, "r") as archive:
         return archive.read(name)
 
 def rewrite_zip(path: Path, updates: dict[str, bytes]) -> None:
