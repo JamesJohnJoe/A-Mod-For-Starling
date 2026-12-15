@@ -1,24 +1,29 @@
-# v0.9.1 build status — Creative inventory tabs
+# KOTM + KC45 Native v0.9.1 — Starling 0.9.2 build status
 
-## Changes
-- Added/fixed the KOTM + KC45 Kaiju Collection and KOTM Controller Tools Creative tabs.
-- Set the tab titles to Sunrise localization keys: `itemGroup.kaiju_lite.kaiju_collection` and `itemGroup.kaiju_lite.controller_tools`.
-- Added English translations for both tab titles.
-- Set the Kaiju Collection tab icon to the textured KC45 Quest Journal item.
-- Set the Controller Tools tab icon to the textured Red Team Stick item.
-- Preserved the existing tab item lists.
-- Updated package metadata and version to 0.9.1.
+## Compatibility target
 
-## Structural verification
-- 279 JSON files parse successfully.
-- 86 PNG assets pass image verification.
-- Both tab definitions resolve their localization keys and icons.
-- All 67 tab item entries plus both icons resolve to item definitions.
-- Source ZIP and `.smod` archives pass integrity checks.
+- Starling game build: `2354d6bb3a5d31d070ffe64a67fe27e5e7c5b2dc` (the `0.9.2` entry in `BRONX-BR01/mod-builds/versions.json`).
+- Android ABI: `arm64-v8a`.
+- Native API: Sunrise `0.2`.
+- Sunrise source pin: `25de76dba1037d2b2e1f910e3346bf023a7e681e`.
+- Native package ID: `kaiju_lite`.
 
-## Not yet verified
-- Rust/Cargo compilation against the pinned Sunrise SDK.
-- Official Sunrise validation.
-- In-game behavior on Starling 0.9.2 or the user's device.
+## Preserved KOTM source
 
-The intended Creative inventory layout is two separate tabs: `KOTM + KC45 Kaiju Collection` and `KOTM Controller Tools`. If either tab is missing, capture the complete native compile log and use it to diagnose the loader/API issue.
+- 27 kaiju entity definitions and corresponding renderer registrations.
+- 27 spawn-egg item definitions.
+- Two Creative tabs and their item lists.
+- Existing textures, models, item art, recipes, loot and controller source.
+- No Rim port source is used.
+
+## Build route
+
+The workflow calls the Starling `mod-builds` Compile v2 endpoint for the exact 0.9.2 game commit and `arm64-v8a`. It prepares the manifest, submits the native `.smod`, polls the compile status, downloads the returned library, checks its reported SHA-256 and byte size, and publishes the `.so` and prepared `.smod` as release assets.
+
+## Status
+
+- Source archive ZIP integrity and data structure checks were previously recorded as passing.
+- The compiler result must be confirmed from the GitHub Actions run and its release assets.
+- In-game Android testing is still required; compilation alone does not verify renderer visuals, spawn behavior, Creative tabs or controller interactions.
+
+Do not treat the Horizon `.hmod` fallback or vanilla-mob placeholders as this build. This branch targets the original Sunrise native `.smod` implementation.
