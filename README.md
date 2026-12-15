@@ -1,68 +1,44 @@
-# KOTM + KC45 Native Kaiju Collection
+# KOTM + KC45 Kaiju Collection
 
-**Version:** 0.9.1  
-**Target profile:** Starling 0.9.2 / Sunrise native-mod API 0.2  
-**Mod ID:** `kaiju_lite`  
-**Package:** native-source `.smod`
+This repository keeps the original Sunrise native package and adds a separate Horizon Android port for the `orbital-dev8` test build.
 
-An independent, fan-made kaiju collection for Starling. This project combines the KOTM creature collection with an original KC45-inspired expansion. It is not an official release and is not a direct port of any third-party Forge mod or model pack.
+## Downloads
 
-## Download
+- **Original Sunrise source package:** [KOTM_KC45_Starling_0.9.2_Native_v0.9.1.smod](KOTM_KC45_Starling_0.9.2_Native_v0.9.1.smod)
+- **Horizon Android port:** download the `kaiju_lite.hmod` artifact from the GitHub Actions run for the `compat/starling-orbital-dev8` branch (after its build and package check succeed).
 
-- [KOTM + KC45 native mod (.smod)](KOTM_KC45_Starling_0.9.2_Native_v0.9.1.smod)
+## Horizon port contents
 
-The `.smod` is a ZIP-based native source package; it contains the project metadata, Rust source, data definitions and art assets.
+The converted Horizon package retains the original art/resource files, 59 custom items, 27 spawn eggs, 43 recipes, both Creative tabs and the Resonance Bomb projectile. It adds controller actions for team assignment, starting/stopping battles, scanning health, healing, freezing/resuming and despawning the nearest deployed kaiju.
 
-## Included content
+The port is a separate `.hmod` build. It does not replace or overwrite the existing `.smod` package.
 
-- 27 kaiju entity definitions and spawn-egg items.
-- 27 native voxel-renderer registrations and associated kaiju textures.
-- Separate **KOTM + KC45 Kaiju Collection** and **KOTM Controller Tools** Creative tabs.
-- Nine controller sticks/staffs, including team assignment, battle start/stop, health scan, healing, freeze/resume and cleanup tools.
-- KC45-inspired equipment, crafting materials, recipes, loot tables, quest journal and field-guide functions.
-- Custom item icons and textures for the collection.
+## Important target limitation
 
-The 27-creature set includes the original collection entries plus the new designs Abysswarden, Monolith Brute, Riftfang, Bristlemaw, Sporeback, Prismwing, Abyssal Hydra, Riftstalker, Broodweaver, Ossuary Stalker and Reactor Tyrant.
+The linked `orbital-dev8` Android build uses Horizon's `.hmod` runtime, not Sunrise's `.smod` native runtime. Its currently available `.hmod` content interface does not allow the original 27 custom living entity registrations or the custom `EntityRenderer` hooks. The egg items therefore deploy named, scaled vanilla zombie/wolf base mobs with the original health, attack, speed and scale values. They are gameplay placeholders, not the original custom 3D kaiju models or AI. Team combat is a proximity-damage controller simulation.
 
-## Installation
+The Horizon world-command capability is documented for local single-player or LAN-hosted worlds; it is not a remote-server gameplay API. An in-game Android test is still required.
 
-1. Back up your worlds and disable older copies of the `kaiju_lite` mod to avoid duplicate IDs.
-2. Import the `.smod` using Starling's native mod importer, or place it in `sunrise-native-mods/`.
-3. Open **Options → Mods** and compile the native source mod for your installed Starling/Sunrise build.
-4. Start a new Creative test world and check the two KOTM Creative tabs, spawn eggs and controller tools.
-5. Test one creature at a time before starting larger battles.
+## Build the Horizon port
 
-Do not rename the extension. Native mods execute code with the game's permissions; only install source you trust.
+The branch workflow converts the `.smod` data, builds the WebAssembly component for `wasm32-unknown-unknown`, packages it with the Horizon `cargo-horizon-mod` tool and runs `cargo horizon-mod check`.
 
-## Build target
+To reproduce locally with Rust, network access and the matching Horizon SDK:
 
-The package manifest currently pins:
+```sh
+python tools/build_horizon_port.py --clean
+cargo install --git https://github.com/Stink-O/horizon --rev 89b6c6720bf7cfa7eea402fa401ebb297a299f5e cargo-horizon-mod
+cd horizon-port
+cargo horizon-mod build
+cargo horizon-mod check target/horizon-mod/kaiju_lite.hmod --json
+```
 
-- Sunrise API: `0.2`
-- Game target: `26.3`
-- Sunrise SDK revision: `ff93d2095eceb02401ea97a7f2c1ae5c14a6026b`
+Install the resulting `.hmod` in `horizon-mods/` (or use the launcher's Mods page). Do not put it in `sunrise-mods/` or `sunrise-native-mods/`.
 
-The pin is included in `sunrise-mod.toml`. A matching profile must be available in the Starling launcher. If Starling reports a version mismatch, use the full compile message to determine the correct target rather than changing or renaming the package blindly.
+## Original Sunrise package status
 
-## Verification status
+The original v0.9.1 `.smod` is preserved. Its Rust renderer build and in-game Sunrise test were previously unverified; the Horizon port does not make that Sunrise package compatible with Horizon.
 
-Checked for this v0.9.1 package:
+## License
 
-- 279 JSON files parse successfully.
-- 86 PNG assets pass image verification.
-- Both Creative-tab definitions, localized names, icons and listed item references are consistent.
-- The source ZIP and `.smod` archives pass ZIP integrity checks.
-
-**Not verified:** Rust/Cargo compilation, the official Sunrise validator, or an in-game Starling runtime test. This repository therefore describes v0.9.1 as a native-source candidate, not a runtime-certified build. `Cargo.lock` is not included; the launcher/toolchain must generate it for the pinned SDK.
-
-## Source layout
-
-- `src/lib.rs` — native renderer registrations and model geometry.
-- `assets/` — item art, textures, models and localization.
-- `data/` — entity, item, recipe, loot, function and Creative-tab data.
-- `Cargo.toml` and `sunrise-mod.toml` — native build metadata.
-- `CONTENTS.md`, `INSTALL.txt` and `BUILD_STATUS.md` — project documentation and checks.
-
-## License and attribution
-
-This is an independent fan-made project. Project files are provided under the MIT License in [LICENSE](LICENSE). Any Minecraft names or references are used descriptively; this is not affiliated with Mojang or Microsoft, and it does not include assets copied from third-party mod authors.
+See [LICENSE](LICENSE). This is an independent fan-made community project and is not affiliated with Mojang or Microsoft.
