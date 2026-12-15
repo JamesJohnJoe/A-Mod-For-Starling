@@ -1,0 +1,14 @@
+id = "kaiju_lite"
+name = "KOTM + KC45 Native Kaiju Collection"
+version = "0.9.1"
+description = "Independent KOTM + KC45-inspired native collection: kaiju, custom egg and tool art, equipment, recipes, loot, guide functions and voxel renderers."
+authors = ["Independent community recreation"]
+license = "MIT"
+side = "both"
+api = "0.2"
+capabilities = ["registries"]
+homepage = "https://github.com/JamesJohnJoe/A-Mod-For-Starling"
+
+[native]
+game = "26.3"
+sunrise = "ff93d2095eceb02401ea97a7f2c1ae5c14a6026b"

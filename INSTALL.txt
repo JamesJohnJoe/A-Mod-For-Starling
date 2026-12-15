@@ -1,0 +1,15 @@
+KOTM + KC45 Native Kaiju Collection v0.9.1
+Target profile: Starling 0.9.2 / Sunrise native-mod API 0.2
+
+1. Back up your worlds.
+2. Disable/remove older kaiju_lite packages to avoid duplicate IDs.
+3. Import the .smod through Starling's native mod importer, or place it in sunrise-native-mods/.
+4. Open Options > Mods and compile the native source mod.
+5. Confirm that the launcher profile matches the manifest target (game 26.3 and the Sunrise SDK revision pinned in sunrise-mod.toml).
+6. Create a new Creative test world.
+7. Check both KOTM Creative tabs, then test one spawn egg and one controller item at a time.
+8. Check the native compile log if a tab, renderer or item is missing.
+
+This is a native-source package, not a precompiled or runtime-certified release. The source archive has passed ZIP and data-file checks, but Cargo compilation, the official Sunrise validator and in-game testing have not been run in this environment.
+
+Native mods execute with the game's permissions. Only install source you trust. Do not rename the .smod extension to try to bypass a version error.
