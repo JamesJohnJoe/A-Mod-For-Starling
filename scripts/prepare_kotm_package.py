@@ -121,6 +121,89 @@ def patch_manifest(data: bytes) -> bytes:
         raise SystemExit("Native manifest did not receive the expected Starling 0.9.2 pins")
     return text.encode("utf-8")
 
+def patch_native_api_cargo(data: bytes) -> bytes:
+    """Use the canonical crate name so Starling's SDK build helper resolves the workspace API."""
+    text = data.decode("utf-8")
+    pattern = r'(?m)^mod_api\s*=\s*\{\s*package\s*=\s*"sunrise-mod-api"\s*,\s*path\s*=\s*"([^"]+)"\s*\}\s*    with zipfile.ZipFile(path, "r") as archive:
+        return archive.read(name)
+
+def rewrite_zip(path: Path, updates: dict[str, bytes]) -> None:
+    original = path.read_bytes()
+    with zipfile.ZipFile(io.BytesIO(original), "r") as src:
+        items = [(info, updates.get(info.filename, src.read(info))) for info in src.infolist()]
+    temp = path.with_suffix(path.suffix + ".tmp")
+    with zipfile.ZipFile(temp, "w") as dst:
+        for info, payload in items:
+            dst.writestr(info, payload)
+    with zipfile.ZipFile(temp, "r") as check:
+        bad = check.testzip()
+        if bad:
+            raise SystemExit(f"{path.name}: ZIP integrity failure at {bad}")
+    temp.replace(path)
+
+def main() -> None:
+    if not MOD.is_file():
+        raise SystemExit("The KOTM .smod package is missing")
+
+    rewrite_zip(MOD, {
+        "sunrise-mod.toml": patch_manifest(read_member(MOD, "sunrise-mod.toml")),
+        "Cargo.toml": patch_native_api_cargo(read_member(MOD, "Cargo.toml")),
+        "src/lib.rs": patch_native_api_source(read_member(MOD, "src/lib.rs")),
+    })
+    if SOURCE.is_file():
+        source_updates = {
+            "sunrise-mod.toml": patch_manifest(read_member(SOURCE, "sunrise-mod.toml")),
+            "Cargo.toml": patch_native_api_cargo(read_member(SOURCE, "Cargo.toml")),
+            "src/lib.rs": patch_native_api_source(read_member(SOURCE, "src/lib.rs")),
+            "README.md": README.encode("utf-8"),
+            "INSTALL.txt": INSTALL.encode("utf-8"),
+            "BUILD_STATUS.md": BUILD_STATUS.encode("utf-8"),
+        }
+        rewrite_zip(SOURCE, source_updates)
+    else:
+        print("Optional source ZIP is not tracked in this repository; preparing the .smod package only.")
+
+    (ROOT / "README.md").write_text(README, encoding="utf-8")
+    (ROOT / "INSTALL.txt").write_text(INSTALL, encoding="utf-8")
+    (ROOT / "BUILD_STATUS.md").write_text(BUILD_STATUS, encoding="utf-8")
+    manifest = ROOT / "sunrise-mod.toml"
+    if manifest.exists():
+        manifest.write_bytes(patch_manifest(manifest.read_bytes()))
+
+    forbidden = ("rim-starling-port", "rim starling port", "rim port reference", "rim port")
+    for archive in (MOD, *((SOURCE,) if SOURCE.is_file() else ())):
+        with zipfile.ZipFile(archive, "r") as z:
+            if z.testzip():
+                raise SystemExit(f"{archive.name}: failed ZIP verification")
+            for name in z.namelist():
+                if not name.endswith((".md", ".txt", ".toml")):
+                    continue
+                content = z.read(name).decode("utf-8", "replace").lower()
+                if any(term in content for term in forbidden):
+                    raise SystemExit(f"{archive.name}:{name}: stale unrelated-port reference remains")
+
+    for path in (MOD, *((SOURCE,) if SOURCE.is_file() else ())):
+        print(f"Prepared {path.name}: {path.stat().st_size} bytes")
+    print(f"Native target: game={GAME_BUILD}, Sunrise={SUNRISE_PIN}, ABI=arm64-v8a")
+
+if __name__ == "__main__":
+    main()
+
+    text, count = re.subn(pattern, r'sunrise-mod-api = { path = "\1" }', text)
+    if count == 0 and "sunrise-mod-api =" not in text:
+        raise SystemExit("Cargo.toml: expected the sunrise-mod-api dependency alias was not found")
+    return text.encode("utf-8")
+
+def patch_native_api_source(data: bytes) -> bytes:
+    """Match Rust's crate identifier to the canonical sunrise-mod-api dependency key."""
+    text = data.decode("utf-8")
+    text = text.replace("use mod_api::*;", "use sunrise_mod_api::*;")
+    text = text.replace("#[mod_api::sunrise_mod]", "#[sunrise_mod_api::sunrise_mod]")
+    if "use mod_api::*;" in text or "#[mod_api::sunrise_mod]" in text:
+        raise SystemExit("src/lib.rs: the mod_api alias was not fully rewritten")
+    return text.encode("utf-8")
+
+
 def read_member(path: Path, name: str) -> bytes:
     with zipfile.ZipFile(path, "r") as archive:
         return archive.read(name)
