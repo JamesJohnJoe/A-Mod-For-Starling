@@ -121,6 +121,23 @@ def patch_manifest(data: bytes) -> bytes:
         raise SystemExit("Native manifest did not receive the expected Starling 0.9.2 pins")
     return text.encode("utf-8")
 
+def patch_native_api_cargo(data: bytes) -> bytes:
+    """Use the canonical crate name so Starling's SDK build helper resolves the workspace API."""
+    text = data.decode("utf-8")
+    old = 'mod_api = { package = "sunrise-mod-api", path = ".sunrise/sdk/api/crates/sunrise-mod-api" }'
+    new = 'sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api" }'
+    if old in text:
+        text = text.replace(old, new, 1)
+    elif new not in text:
+        raise SystemExit("Cargo.toml: expected the sunrise-mod-api dependency was not found")
+    return text.encode("utf-8")
+
+def patch_native_api_source(data: bytes) -> bytes:
+    """Keep the library's actual Rust name and the entry attribute required by Starling's scanner."""
+    text = data.decode("utf-8")
+    if "use mod_api::*;" not in text or "#[mod_api::sunrise_mod]" not in text:
+        raise SystemExit("src/lib.rs: expected mod_api import and #[mod_api::sunrise_mod] entry point")
+    return data
 def read_member(path: Path, name: str) -> bytes:
     with zipfile.ZipFile(path, "r") as archive:
         return archive.read(name)
@@ -143,10 +160,16 @@ def main() -> None:
     if not MOD.is_file():
         raise SystemExit("The KOTM .smod package is missing")
 
-    rewrite_zip(MOD, {"sunrise-mod.toml": patch_manifest(read_member(MOD, "sunrise-mod.toml"))})
+    rewrite_zip(MOD, {
+        "sunrise-mod.toml": patch_manifest(read_member(MOD, "sunrise-mod.toml")),
+        "Cargo.toml": patch_native_api_cargo(read_member(MOD, "Cargo.toml")),
+        "src/lib.rs": patch_native_api_source(read_member(MOD, "src/lib.rs")),
+    })
     if SOURCE.is_file():
         source_updates = {
             "sunrise-mod.toml": patch_manifest(read_member(SOURCE, "sunrise-mod.toml")),
+            "Cargo.toml": patch_native_api_cargo(read_member(SOURCE, "Cargo.toml")),
+            "src/lib.rs": patch_native_api_source(read_member(SOURCE, "src/lib.rs")),
             "README.md": README.encode("utf-8"),
             "INSTALL.txt": INSTALL.encode("utf-8"),
             "BUILD_STATUS.md": BUILD_STATUS.encode("utf-8"),
