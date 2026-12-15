@@ -2,10 +2,17 @@
 
 **Mod version:** 0.9.1  
 **Target game:** Starling 0.9.2  
+**Android ABI:** `arm64-v8a`  
 **Mod ID:** `kaiju_lite`  
 **Package:** Sunrise native-source `.smod`
 
-This is the KOTM + KC45 project, not the Rim Starling port. It keeps the original KOTM kaiju registrations, native renderer source, item definitions and textures.
+This is the KOTM + KC45 project, not the Rim Starling port. It preserves the original KOTM kaiju definitions, native renderer registrations, item definitions, textures and gameplay source.
+
+## Download
+
+- [Prepared native-source mod (.smod)](https://github.com/JamesJohnJoe/A-Mod-For-Starling/releases/download/kotm-native-starling-0.9.2-v0.9.1-arm64/KOTM_KC45_Starling_0.9.2_Native_v0.9.1.smod)
+- [Compiled Android ARM64 library (.so)](https://github.com/JamesJohnJoe/A-Mod-For-Starling/releases/download/kotm-native-starling-0.9.2-v0.9.1-arm64/f3950be13124719ba15ab13af30f0d35.arm64-v8a.so)
+- [Build information and checksum](https://github.com/JamesJohnJoe/A-Mod-For-Starling/releases/tag/kotm-native-starling-0.9.2-v0.9.1-arm64)
 
 ## Included content
 
@@ -16,22 +23,21 @@ This is the KOTM + KC45 project, not the Rim Starling port. It keeps the origina
 
 ## Starling 0.9.2 compatibility
 
-The package targets game build `26.3`, Sunrise native-mod API `0.2`, and the Sunrise revision used by the Starling 0.9.2 build. The source package is compiled for the selected device ABI by Starling's native-mod toolchain.
+The native package targets game build `2354d6bb3a5d31d070ffe64a67fe27e5e7c5b2dc`, game version `26.3`, Sunrise API `0.2`, and the Sunrise source revision pinned for Starling 0.9.2.
 
-The repository workflow submits the `.smod` to the Starling `mod-builds` Compile v2 service for Android `arm64-v8a`, waits for the compiler result, verifies the returned library's SHA-256 and size, and publishes the compiled `.so` with the source `.smod`.
+**Native compile: passed.** The Starling Compile v2 service produced an Android ARM64 shared library. The project workflow verified the returned SHA-256 and byte size, then published the compiled library and prepared `.smod` as release assets.
 
 ## Installation
 
-1. Back up your worlds and disable older `kaiju_lite` copies to prevent duplicate IDs.
-2. Import `KOTM_KC45_Starling_0.9.2_Native_v0.9.1.smod` using Starling's native mod importer, or place it in `sunrise-native-mods/`.
-3. Open **Options → Mods**, select **KOTM + KC45 Native Kaiju Collection**, and run **Compile**.
-4. Test in a new Creative world, one kaiju at a time, before running larger battles.
+**Using Starling's native mod importer:** download the prepared `.smod` from the release above, back up your worlds, disable older `kaiju_lite` copies, and import the package using Starling's native-mod importer. It belongs to the Sunrise native-mod pipeline, not the ordinary content-mod folder.
 
-The `.smod` is source, not a precompiled library. The build workflow's `.so` is the compiled native library; users should import the `.smod` through Starling rather than renaming the library or placing it in a content-mod folder.
+**Using the compiled Android library:** Starling's Android loader reads `native-libs/native-mods.json`, `native-libs/libkaiju_lite.so`, and the package content under `native-libs/sunrise-native-mods/kaiju_lite/`. The JSON record must match the library checksum and build identity. Do not overwrite an existing `native-mods.json` if it already lists other native mods; merge the `kaiju_lite` record into its `libraries` array.
 
-## Verification status
+Start with a new Creative test world and test one kaiju at a time before larger battles.
 
-Package structure and content-file checks have passed. Rust compilation is reported by the [GitHub Actions workflow](.github/workflows/compile-kotm.yml) and its release assets. A successful compile still needs an in-game Android test for renderer appearance, spawn eggs, Creative tabs and controller behavior.
+## Verification and limitations
+
+The native ARM64 compilation and checksum verification passed. **An in-game Android test has not been performed here.** Renderer appearance, spawn-egg behavior, Creative tabs and controller interactions still need testing on Starling 0.9.2.
 
 ## License
 
